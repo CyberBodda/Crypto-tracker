@@ -1,56 +1,24 @@
 import { Link } from "react-router"
-import { formatPrice, formatMarketCap } from "../utils/formatter"
+import { formatPrice, formatMarketCap, formatChange } from "../utils/formatter"
 
-export const CryptoCard = ({crypto}) => {
+export const CryptoCard = ({ crypto }) => {
+    const change = crypto.price_change_percentage_24h
+    const tone = change == null ? "" : change >= 0 ? "positive" : "negative"
+
     return (
-        <Link to={`/coin/${crypto.id}`} style={{textDecoration: "none"}}>
-        <div className="crypto-card">
-            <div className="crypto-header">
-                <div className="crypto-info">
-                    <img src={crypto.image} alt={crypto.name} />
-                    <div>
-                        <h3>{crypto.name}</h3>
-                        <p className="symbol">{crypto.symbol.toUpperCase()}</p>
-                        <span className="rank">
-                            #{crypto.market_cap_rank}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="crypto-price">
-                <p className="price">
-                    {formatPrice(crypto.current_price)}
-                </p>
-                <p className={`change ${
-                    crypto.price_change_percentage_24h >= 0 ? "positive" : "negative"
-                }`}
-                    >
-                        {
-                    crypto.price_change_percentage_24h >= 0 ? "↑ " : "↓ "
-                }
-                    {Math.abs(crypto.price_change_percentage_24h).toFixed(2)}%
-                </p>
-            </div>
-            <div className="crypto-stats">
-                <div className="stat">
-                    <span className="stat-label">
-                        Market Cap
-                    </span>
-                    <span className="stat-value">
-                        {formatMarketCap(crypto.market_cap)}
-                    </span>
-                </div>
-                <div className="stat">
-                    <span className="stat-label">
-                        Volume
-                    </span>
-                    <span className="stat-value">
-                        {formatMarketCap(crypto.total_volume)}
-                    </span>
-                </div>
-            </div>
-        </div>
+        <Link to={`/coin/${crypto.id}`} className="crypto-card">
+            <span className="cell rank">{crypto.market_cap_rank}</span>
+            <span className="cell coin">
+                <img src={crypto.image} alt="" width={36} height={36} loading="lazy" />
+                <span className="coin-name">
+                    <strong>{crypto.name}</strong>
+                    <span className="symbol">{crypto.symbol.toUpperCase()}</span>
+                </span>
+            </span>
+            <span className="cell price">{formatPrice(crypto.current_price)}</span>
+            <span className={`cell change ${tone}`}>{formatChange(change)}</span>
+            <span className="cell mcap" data-label="Market cap">{formatMarketCap(crypto.market_cap)}</span>
+            <span className="cell volume" data-label="Volume">{formatMarketCap(crypto.total_volume)}</span>
         </Link>
     )
 }
